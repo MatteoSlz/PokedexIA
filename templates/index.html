@@ -1,0 +1,132 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#e63946">
+    <title>Pokédex - Explore les Pokémon</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+
+<body class="home-page">
+
+    <header class="topbar">
+        <a href="/" class="logo">
+            <span class="pokeball-icon">◉</span>
+            POKÉDEX
+        </a>
+<span class="generation">TOUTES LES GÉNÉRATIONS</span>
+    </header>
+
+    <main class="container">
+
+        <section class="hero">
+            <div class="hero-content">
+                <span class="eyebrow">BIENVENUE DANS TON UNIVERS</span>
+                <h1>Attrape-les <span>tous !</span></h1>
+                <p>Découvre les Pokémon, leurs caractéristiques et leurs secrets.</p>
+                <div class="hero-buttons">
+                    <a href="#collection" class="primary-button">Explorer le Pokédex ↓</a>
+                    <button id="randomPokemon" class="secondary-button" type="button">
+                        🎲 Pokémon aléatoire
+                    </button>
+                </div>
+            </div>
+            <div class="hero-ball">◉</div>
+        </section>
+
+        <section class="collection-section" id="collection">
+
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">TA COLLECTION</span>
+                    <h2>Les Pokémon</h2>
+                    <p class="collection-count">
+                        <span id="pokemonCount">{{len .}}</span> Pokémon disponibles
+                    </p>
+                </div>
+                <div class="collection-icon">⚡</div>
+            </div>
+
+            <div class="toolbar">
+                <div class="search-box">
+                    <span>🔍</span>
+                    <input
+                        type="search"
+                        id="searchPokemon"
+                        placeholder="Rechercher un Pokémon..."
+                        autocomplete="off"
+                    >
+                </div>
+
+                <div class="filter-buttons">
+                    <button class="filter-button active" data-filter="all">
+                        Tous
+                    </button>
+                    <button class="filter-button" data-filter="favorites">
+                        ★ Favoris
+                    </button>
+                </div>
+            </div>
+
+            <div class="pokedex" id="pokemonGrid">
+
+                {{range .}}
+                <article class="pokemon-card"
+                         data-name="{{.Name}}"
+                         data-id="{{.ID}}">
+
+                    <button class="favorite-button"
+                            type="button"
+                            aria-label="Ajouter aux favoris"
+                            title="Ajouter aux favoris">
+                        ☆
+                    </button>
+
+                    <a href="/pokemon/{{.ID}}" class="pokemon-link">
+
+                        <span class="pokemon-number">
+                            N° {{.ID}}
+                        </span>
+
+                        <div class="pokemon-image">
+                            <img
+                                src="{{.Image}}"
+                                alt="{{.Name}}"
+                                loading="lazy"
+                                onerror="this.style.display='none'"
+                            >
+                        </div>
+
+                        <h3>{{.Name}}</h3>
+
+                        <span class="discover">
+                            Découvrir →
+                        </span>
+
+                    </a>
+                </article>
+                {{end}}
+
+            </div>
+
+            <div id="noResults" class="no-results" hidden>
+                <span>🔎</span>
+                <h3>Aucun Pokémon trouvé</h3>
+                <p>Essaie un autre nom ou change de filtre.</p>
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>Pokédex créé avec ❤️ et la PokéAPI</p>
+        <p>Attrape-les tous !</p>
+    </footer>
+
+    <script src="/assets/js/app.js" defer></script>
+
+</body>
+</html>

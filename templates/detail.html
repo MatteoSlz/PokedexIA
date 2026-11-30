@@ -1,0 +1,120 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#e63946">
+    <title>{{.Name}} - Pokédex</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+
+<body class="detail-page">
+
+    <header class="topbar">
+        <a href="/" class="logo">
+            <span class="pokeball-icon">◉</span>
+            POKÉDEX
+        </a>
+        <span class="generation">GÉNÉRATION I</span>
+    </header>
+
+    <main class="detail-container">
+
+        <a href="/" class="back-button">← Retour au Pokédex</a>
+
+        <section class="detail-card">
+
+            <div class="detail-top">
+                <div>
+                    <span class="eyebrow">FICHE POKÉMON</span>
+                    <span class="detail-number">N° {{.Id}}</span>
+                    <h1>{{.Name}}</h1>
+
+                    <div class="type-list">
+                        {{range .Types}}
+                            <span class="type-badge type-{{.Type.Name}}">
+                                {{.Type.Name}}
+                            </span>
+                        {{else}}
+                            <span class="type-badge">Inconnu</span>
+                        {{end}}
+                    </div>
+                </div>
+
+                <div class="detail-image">
+                    {{if .Sprites.FrontDefault}}
+                        <img src="{{.Sprites.FrontDefault}}" alt="{{.Name}}">
+                    {{else}}
+                        <span>?</span>
+                    {{end}}
+                </div>
+            </div>
+
+            <div class="detail-content">
+
+                <section class="stats-section">
+                    <h2>📊 Statistiques</h2>
+
+                    {{range .Stats}}
+                    <div class="stat-row">
+
+                        <div class="stat-label">
+                            <span>{{.Stat.Name}}</span>
+                            <strong>{{.BaseStat}}</strong>
+                        </div>
+
+                        <div class="stat-track">
+                            <div
+                                class="stat-fill"
+                                data-value="{{.BaseStat}}"
+                                style="width: 0%">
+                            </div>
+                        </div>
+
+                    </div>
+                    {{else}}
+                        <p>Aucune statistique disponible.</p>
+                    {{end}}
+
+                </section>
+
+                <section class="detail-extra">
+                    <h2>✨ Le savais-tu ?</h2>
+                    <p>
+                        Tu peux retrouver ce Pokémon dans ta collection
+                        et découvrir les autres créatures du Pokédex.
+                    </p>
+                    <a href="/" class="primary-button">Continuer l'exploration</a>
+                </section>
+
+            </div>
+
+        </section>
+
+        <div class="detail-navigation">
+    <a href="/" class="secondary-button">
+        ← Retour à tous les Pokémon
+    </a>
+</div>
+
+    </main>
+
+    <footer>
+        <p>Pokédex créé avec ❤️ et la PokéAPI</p>
+    </footer>
+
+    <script>
+        document.querySelectorAll(".stat-fill").forEach(bar => {
+            const value = Number(bar.dataset.value) || 0;
+            const percentage = Math.min(value / 255 * 100, 100);
+
+            requestAnimationFrame(() => {
+                bar.style.width = percentage + "%";
+            });
+        });
+    </script>
+
+</body>
+</html>

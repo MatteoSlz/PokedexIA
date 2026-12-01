@@ -1,116 +1,176 @@
-
 package routes
 
 import (
-    "errors"
-    "fmt"
-    "html/template"
-    "log"
-    "net/http"
-    "pokedex/models"
-    "pokedex/services"
-    "strconv"
-    "strings"
-    "time"
+	"errors"
+	"html/template"
+	"log"
+	"net/http"
+	"strconv"
+	"strings"
+	"time"
+
+	"pokedex/models"
+	"pokedex/services"
 )
 
-func Routeur() {
-	client := http.Client{
+const maxPokemonID = 1025
+
+func Routeur() error {
+	client := &http.Client{
 		Timeout: 10 * time.Second,
+	}
+
+	indexTemplate, err := template.ParseFiles("templates/index.html")
+	if err != nil {
+		return err
+	}
+
+	detailTemplate, err := template.ParseFiles("templates/detail.html")
+	if err != nil {
+		return err
 	}
 
 	mux := http.NewServeMux()
 
-	mux.Handle("/assets/", http.StripPrefix("/assets/",
-		http.FileServer(http.Dir("assets"))))
+	mux.Handle(
+		"/assets/",
+		http.StripPrefix(
+			"/assets/",
+			http.FileServer(http.Dir("assets")),
+		),
+	)
+
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/" {
 			http.NotFound(w, r)
 			return
 		}
 
-		liste, err := services.GetList(&client)
-		if err != nil {
-			log.Printf("ERREUR GetList : %v", err)
-			http.Error(w, "Erreur lors de la récupération : "+err.Error(), 500)
+		if r.Method != http.MethodGet {
+			w.Header().Set("Allow", http.MethodGet)
+			http.Error(w, "Méthode non autorisée", http.StatusMethodNotAllowed)
 			return
 		}
 
-		if len(liste.Results) > 151 {
-			liste.Results = liste.Results[:151]
+		list, err := services.GetList(client)
+		if err != nil {
+			log.Printf("Erreur GetList : %v", err)
+			http.Error(
+				w,
+				"Impossible de récupérer les Pokémon pour le moment.",
+				http.StatusBadGateway,
+			)
+			return
 		}
 
-		var pokemons []models.PokemonItem
+		pokemons := make([]models.PokemonItem, 0, len(list.Results))
 
-		for _, p := range liste.Results {
-			parts := strings.Split(strings.TrimSuffix(p.URL, "/"), "/")
+		for _, pokemon := range list.Results {
+			parts := strings.Split(
+				strings.TrimRight(pokemon.URL, "/"),
+				"/",
+			)
+
+			if len(parts) == 0 {
+				continue
+			}
+
 			id := parts[len(parts)-1]
 
+			idNumber, err := strconv.Atoi(id)
+			if err != nil || idNumber < 1 || idNumber > maxPokemonID {
+				continue
+			}
+
 			pokemons = append(pokemons, models.PokemonItem{
-				ID:    id,
-				Name:  p.Name,
-				Image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/" + id + ".png",
+				ID:   strconv.Itoa(idNumber),
+				Name: pokemon.Name,
+				Image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/" +
+					strconv.Itoa(idNumber) + ".png",
 			})
 		}
 
-		tmpl, err := template.ParseFiles("templates/index.html")
-		if err != nil {
-			log.Printf("ERREUR Template index : %v", err)
-			http.Error(w, "Erreur template : "+err.Error(), 500)
-			return
-		}
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
 
-		if err := tmpl.Execute(w, pokemons); err != nil {
-			log.Printf("ERREUR Execute index : %v", err)
+		if err := indexTemplate.Execute(w, pokemons); err != nil {
+			log.Printf("Erreur rendu index : %v", err)
 		}
 	})
 
-mux.HandleFunc("/pokemon/", func(w http.ResponseWriter, r *http.Request) {
-    id := strings.TrimPrefix(r.URL.Path, "/pokemon/")
+	mux.HandleFunc("/pokemon/", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet {
+			w.Header().Set("Allow", http.MethodGet)
+			http.Error(w, "Méthode non autorisée", http.StatusMethodNotAllowed)
+			return
+		}
 
-    if id == "" || strings.Contains(id, "/") {
-        http.NotFound(w, r)
-        return
-    }
+		id := strings.TrimPrefix(r.URL.Path, "/pokemon/")
 
-    // Vérification de l'identifiant Pokémon
-    idNumber, err := strconv.Atoi(id)
+		if id == "" || strings.Contains(id, "/") {
+			http.NotFound(w, r)
+			return
+		}
 
-    if err != nil || idNumber <= 0 {
-        http.Error(w, "Identifiant Pokémon invalide", http.StatusBadRequest)
-        return
-    }
+		idNumber, err := strconv.Atoi(id)
+		if err != nil || idNumber < 1 || idNumber > maxPokemonID {
+			http.Error(w, "Identifiant Pokémon invalide", http.StatusBadRequest)
+			return
+		}
 
-    perso, err := services.GetCharacter(&client, id)
+		pokemon, err := services.GetCharacter(client, strconv.Itoa(idNumber))
 		if err != nil {
-			log.Printf("ERREUR GetCharacter : %v", err)
+			log.Printf("Erreur GetCharacter : %v", err)
 
 			if errors.Is(err, models.ErrNotFound) {
-				http.Error(w, "Pokemon introuvable", 404)
+				http.Error(w, "Pokémon introuvable", http.StatusNotFound)
 				return
 			}
 
 			if errors.Is(err, models.ErrInvalidID) {
-				http.Error(w, "ID invalide", 400)
+				http.Error(w, "Identifiant Pokémon invalide", http.StatusBadRequest)
 				return
 			}
 
-			http.Error(w, "Erreur serveur : "+err.Error(), 500)
+			http.Error(
+				w,
+				"Impossible de récupérer cette fiche Pokémon.",
+				http.StatusBadGateway,
+			)
 			return
 		}
 
-		tmpl, err := template.ParseFiles("templates/detail.html")
-		if err != nil {
-			log.Printf("ERREUR Template detail : %v", err)
-			http.Error(w, "Erreur template : "+err.Error(), 500)
-			return
-		}
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
 
-		if err := tmpl.Execute(w, perso); err != nil {
-			log.Printf("ERREUR Execute detail : %v", err)
+		if err := detailTemplate.Execute(w, pokemon); err != nil {
+			log.Printf("Erreur rendu détail : %v", err)
 		}
 	})
 
-	fmt.Println("Serveur lancé sur le port 8080...")
-	log.Fatal(http.ListenAndServe(":8080", mux))
+	server := &http.Server{
+		Addr:              ":8080",
+		Handler:           securityHeaders(mux),
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       10 * time.Second,
+		WriteTimeout:      30 * time.Second,
+		IdleTimeout:       60 * time.Second,
+	}
+
+	log.Println("Serveur lancé sur http://localhost:8080")
+
+	return server.ListenAndServe()
+}
+
+func securityHeaders(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Header().Set("X-Frame-Options", "DENY")
+		w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
+		w.Header().Set("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+
+		next.ServeHTTP(w, r)
+	})
 }

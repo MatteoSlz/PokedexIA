@@ -1,23 +1,23 @@
-
 <!DOCTYPE html>
 <html lang="fr">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#e63946">
+    <meta name="theme-color" content="#070b18">
+    <meta name="description" content="Découvre les statistiques et les caractéristiques de {{.Name}}.">
     <title>{{.Name}} - Pokédex</title>
     <link rel="stylesheet" href="/assets/css/style.css">
+    <script src="/assets/js/app.js" defer></script>
 </head>
 
 <body class="detail-page">
 
     <header class="topbar">
         <a href="/" class="logo">
-            <span class="pokeball-icon">◉</span>
+            <span class="pokeball-icon" aria-hidden="true">◉</span>
             POKÉDEX
         </a>
-        <span class="generation">GÉNÉRATION I</span>
+        <span class="generation">FICHE POKÉMON</span>
     </header>
 
     <main class="detail-container">
@@ -27,9 +27,13 @@
         <section class="detail-card">
 
             <div class="detail-top">
-                <div>
+                <div class="detail-heading">
                     <span class="eyebrow">FICHE POKÉMON</span>
-                    <span class="detail-number">N° {{.Id}}</span>
+
+                    <span class="detail-number">
+                        N° {{.ID}}
+                    </span>
+
                     <h1>{{.Name}}</h1>
 
                     <div class="type-list">
@@ -45,9 +49,13 @@
 
                 <div class="detail-image">
                     {{if .Sprites.FrontDefault}}
-                        <img src="{{.Sprites.FrontDefault}}" alt="{{.Name}}">
+                        <img
+                            src="{{.Sprites.FrontDefault}}"
+                            alt="{{.Name}}"
+                            decoding="async"
+                        >
                     {{else}}
-                        <span>?</span>
+                        <span class="image-placeholder">?</span>
                     {{end}}
                 </div>
             </div>
@@ -57,64 +65,72 @@
                 <section class="stats-section">
                     <h2>📊 Statistiques</h2>
 
-                    {{range .Stats}}
-                    <div class="stat-row">
+                    <div class="stats-list">
+                        {{range .Stats}}
+                        <div class="stat-row">
 
-                        <div class="stat-label">
-                            <span>{{.Stat.Name}}</span>
-                            <strong>{{.BaseStat}}</strong>
-                        </div>
-
-                        <div class="stat-track">
-                            <div
-                                class="stat-fill"
-                                data-value="{{.BaseStat}}"
-                                style="width: 0%">
+                            <div class="stat-label">
+                                <span class="stat-name">{{.Stat.Name}}</span>
+                                <strong>{{.BaseStat}}</strong>
                             </div>
+
+                            <div
+                                class="stat-track"
+                                role="meter"
+                                aria-label="Statistique {{.Stat.Name}}"
+                                aria-valuemin="0"
+                                aria-valuemax="255"
+                                aria-valuenow="{{.BaseStat}}"
+                            >
+                                <div
+                                    class="stat-fill"
+                                    data-value="{{.BaseStat}}"
+                                    style="width: 0%"
+                                ></div>
+                            </div>
+
                         </div>
-
+                        {{else}}
+                            <p class="empty-message">
+                                Aucune statistique disponible.
+                            </p>
+                        {{end}}
                     </div>
-                    {{else}}
-                        <p>Aucune statistique disponible.</p>
-                    {{end}}
 
+                    <p class="stat-information">
+                        Les barres représentent les statistiques de base
+                        sur une échelle visuelle de 255.
+                    </p>
                 </section>
 
                 <section class="detail-extra">
+                    <span class="eyebrow">CONTINUE TON EXPLORATION</span>
                     <h2>✨ Le savais-tu ?</h2>
+
                     <p>
                         Tu peux retrouver ce Pokémon dans ta collection
                         et découvrir les autres créatures du Pokédex.
                     </p>
-                    <a href="/" class="primary-button">Continuer l'exploration</a>
+
+                    <a href="/" class="primary-button">
+                        Continuer l'exploration
+                    </a>
                 </section>
 
             </div>
-
         </section>
 
         <div class="detail-navigation">
-    <a href="/" class="secondary-button">
-        ← Retour à tous les Pokémon
-    </a>
-</div>
+            <a href="/" class="secondary-button">
+                ← Retour à tous les Pokémon
+            </a>
+        </div>
 
     </main>
 
     <footer>
-        <p>Pokédex créé avec ❤️ et la PokéAPI</p>
+        <p>Pokédex créé avec Go et la PokéAPI</p>
     </footer>
-
-    <script>
-        document.querySelectorAll(".stat-fill").forEach(bar => {
-            const value = Number(bar.dataset.value) || 0;
-            const percentage = Math.min(value / 255 * 100, 100);
-
-            requestAnimationFrame(() => {
-                bar.style.width = percentage + "%";
-            });
-        });
-    </script>
 
 </body>
 </html>

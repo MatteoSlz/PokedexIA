@@ -1,8 +1,6 @@
 package models
 
-import (
-	"errors"
-)
+import "errors"
 
 var (
 	ErrRequestCreation = errors.New("impossible de créer la requête")

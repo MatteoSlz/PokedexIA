@@ -28,18 +28,18 @@ type PokemonStat struct {
 }
 
 type Character struct {
-	Id      int           `json:"id"`
+	ID      int           `json:"id"`
 	Name    string        `json:"name"`
 	Sprites Sprites       `json:"sprites"`
 	Types   []PokemonType `json:"types"`
 	Stats   []PokemonStat `json:"stats"`
 }
 
-type Results struct {
+type Result struct {
 	Name string `json:"name"`
 	URL  string `json:"url"`
 }
 
 type List struct {
-	Results []Results `json:"results"`
+	Results []Result `json:"results"`
 }

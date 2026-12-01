@@ -1,22 +1,23 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#e63946">
+    <meta name="theme-color" content="#070b18">
+    <meta name="description" content="Explore les Pokémon, découvre leurs caractéristiques et crée ta collection.">
     <title>Pokédex - Explore les Pokémon</title>
     <link rel="stylesheet" href="/assets/css/style.css">
+    <script src="/assets/js/app.js" defer></script>
 </head>
 
 <body class="home-page">
 
     <header class="topbar">
         <a href="/" class="logo">
-            <span class="pokeball-icon">◉</span>
+            <span class="pokeball-icon" aria-hidden="true">◉</span>
             POKÉDEX
         </a>
-<span class="generation">TOUTES LES GÉNÉRATIONS</span>
+        <span class="generation">TOUTES LES GÉNÉRATIONS</span>
     </header>
 
     <main class="container">
@@ -26,14 +27,19 @@
                 <span class="eyebrow">BIENVENUE DANS TON UNIVERS</span>
                 <h1>Attrape-les <span>tous !</span></h1>
                 <p>Découvre les Pokémon, leurs caractéristiques et leurs secrets.</p>
+
                 <div class="hero-buttons">
-                    <a href="#collection" class="primary-button">Explorer le Pokédex ↓</a>
+                    <a href="#collection" class="primary-button">
+                        Explorer le Pokédex ↓
+                    </a>
+
                     <button id="randomPokemon" class="secondary-button" type="button">
                         🎲 Pokémon aléatoire
                     </button>
                 </div>
             </div>
-            <div class="hero-ball">◉</div>
+
+            <div class="hero-ball" aria-hidden="true">◉</div>
         </section>
 
         <section class="collection-section" id="collection">
@@ -42,16 +48,24 @@
                 <div>
                     <span class="eyebrow">TA COLLECTION</span>
                     <h2>Les Pokémon</h2>
-                    <p class="collection-count">
-                        <span id="pokemonCount">{{len .}}</span> Pokémon disponibles
+
+                    <p class="collection-count" aria-live="polite">
+                        <span id="pokemonCount">{{len .}}</span>
+                        Pokémon affichés
                     </p>
                 </div>
-                <div class="collection-icon">⚡</div>
+
+                <div class="collection-icon" aria-hidden="true">⚡</div>
             </div>
 
             <div class="toolbar">
                 <div class="search-box">
-                    <span>🔍</span>
+                    <label for="searchPokemon" class="visually-hidden">
+                        Rechercher un Pokémon
+                    </label>
+
+                    <span aria-hidden="true">🔍</span>
+
                     <input
                         type="search"
                         id="searchPokemon"
@@ -60,11 +74,22 @@
                     >
                 </div>
 
-                <div class="filter-buttons">
-                    <button class="filter-button active" data-filter="all">
+                <div class="filter-buttons" aria-label="Filtres Pokémon">
+                    <button
+                        class="filter-button active"
+                        type="button"
+                        data-filter="all"
+                        aria-pressed="true"
+                    >
                         Tous
                     </button>
-                    <button class="filter-button" data-filter="favorites">
+
+                    <button
+                        class="filter-button"
+                        type="button"
+                        data-filter="favorites"
+                        aria-pressed="false"
+                    >
                         ★ Favoris
                     </button>
                 </div>
@@ -73,14 +98,19 @@
             <div class="pokedex" id="pokemonGrid">
 
                 {{range .}}
-                <article class="pokemon-card"
-                         data-name="{{.Name}}"
-                         data-id="{{.ID}}">
+                <article
+                    class="pokemon-card"
+                    data-name="{{.Name}}"
+                    data-id="{{.ID}}"
+                >
 
-                    <button class="favorite-button"
-                            type="button"
-                            aria-label="Ajouter aux favoris"
-                            title="Ajouter aux favoris">
+                    <button
+                        class="favorite-button"
+                        type="button"
+                        aria-label="Ajouter aux favoris"
+                        aria-pressed="false"
+                        title="Ajouter aux favoris"
+                    >
                         ☆
                     </button>
 
@@ -95,7 +125,7 @@
                                 src="{{.Image}}"
                                 alt="{{.Name}}"
                                 loading="lazy"
-                                onerror="this.style.display='none'"
+                                decoding="async"
                             >
                         </div>
 
@@ -112,7 +142,7 @@
             </div>
 
             <div id="noResults" class="no-results" hidden>
-                <span>🔎</span>
+                <span aria-hidden="true">🔎</span>
                 <h3>Aucun Pokémon trouvé</h3>
                 <p>Essaie un autre nom ou change de filtre.</p>
             </div>
@@ -122,11 +152,8 @@
     </main>
 
     <footer>
-        <p>Pokédex créé avec ❤️ et la PokéAPI</p>
-        <p>Attrape-les tous !</p>
+        <p>Pokédex créé avec Go et la PokéAPI</p>
     </footer>
-
-    <script src="/assets/js/app.js" defer></script>
 
 </body>
 </html>

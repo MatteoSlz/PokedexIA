@@ -1,9 +1,12 @@
 package main
 
 import (
+	"log"
 	"pokedex/routes"
 )
 
 func main() {
-	routes.Routeur()
+	if err := routes.Routeur(); err != nil {
+		log.Fatal(err)
+	}
 }
